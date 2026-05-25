@@ -3,10 +3,11 @@
 @section('content')
 <x-page-header title="Beneficiaries" subtitle="Selected beneficiaries under allotments" />
 <x-search-filter>
-    <div class="field"><label>Search</label><input name="search" value="{{ request('search') }}"></div>
+    <x-slot:search>
+        <div class="field"><label>Search</label><input name="search" value="{{ request('search') }}" placeholder="Beneficiary name"></div>
+    </x-slot:search>
     <div class="field"><label>Allotment</label><select name="allotment_id"><option value="">All</option>@foreach($allotments as $allotment)<option value="{{ $allotment->id }}" @selected(request('allotment_id')==$allotment->id)>{{ $allotment->project_name }}</option>@endforeach</select></div>
     <div class="field"><label>Status</label><select name="status"><option value="">All</option>@foreach(['Recommended','Endorsed','Approved','Removed'] as $status)<option @selected(request('status')===$status)>{{ $status }}</option>@endforeach</select></div>
-    <button class="btn btn-primary">Filter</button>
 </x-search-filter>
 <x-data-table>
     <table class="table"><thead><tr><th>Name</th><th>Allotment</th><th>Barangay</th><th>Share</th><th>Priority</th><th>Status</th><th>Release</th><th></th></tr></thead><tbody>

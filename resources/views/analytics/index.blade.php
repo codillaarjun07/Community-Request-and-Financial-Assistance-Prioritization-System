@@ -6,7 +6,7 @@
     .analytics-summary{background:linear-gradient(135deg,#0B1F5C,#1746A2 54%,#18A957);color:#fff;border-radius:8px;padding:28px;box-shadow:0 20px 50px rgba(15,31,92,.14)}
     .analytics-summary h2{font-size:28px;margin:0 0 8px}.analytics-summary p{margin:0;color:rgba(255,255,255,.78);max-width:740px}
     .progress-panel{background:#fff;border:1px solid var(--border);border-radius:8px;padding:22px;box-shadow:var(--shadow)}
-    .progress-ring{width:128px;height:128px;border-radius:999px;margin:6px auto 16px;background:conic-gradient(var(--accent) calc(var(--progress) * 1%), #EAF1FA 0);display:grid;place-items:center}
+    .progress-ring{position:relative;width:128px;height:128px;border-radius:999px;margin:6px auto 16px;background:conic-gradient(var(--accent) calc(var(--progress) * 1%), #EAF1FA 0);display:grid;place-items:center}
     .progress-ring::before{content:"";width:92px;height:92px;border-radius:999px;background:#fff;position:absolute}.progress-ring strong{position:relative;font-size:26px;color:var(--primary-deep)}
     .insight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:20px}.insight-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:18px;box-shadow:0 12px 28px rgba(15,31,92,.06)}
     .insight-card span{display:block;color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase}.insight-card strong{display:block;font-size:22px;color:var(--primary-deep);margin:6px 0}.insight-card p{margin:0;color:var(--muted);font-size:13px}

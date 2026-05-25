@@ -3,11 +3,12 @@
 @section('content')
 <x-page-header title="Master List" subtitle="Approved applicants and advisory priority scores" />
 <x-search-filter>
-    <div class="field"><label>Search</label><input name="search" value="{{ request('search') }}"></div>
+    <x-slot:search>
+        <div class="field"><label>Search</label><input name="search" value="{{ request('search') }}" placeholder="Name or barangay"></div>
+    </x-slot:search>
     <div class="field"><label>Barangay</label><select name="barangay"><option value="">All</option>@foreach($barangays as $barangay)<option @selected(request('barangay')===$barangay)>{{ $barangay }}</option>@endforeach</select></div>
     <div class="field"><label>Classification</label><select name="classification_id"><option value="">All</option>@foreach($classifications as $classification)<option value="{{ $classification->id }}" @selected(request('classification_id')==$classification->id)>{{ $classification->name }}</option>@endforeach</select></div>
     <div class="field"><label>Minimum Score</label><input name="min_score" type="number" value="{{ request('min_score') }}"></div>
-    <button class="btn btn-primary">Filter</button>
 </x-search-filter>
 <x-data-table>
     <table class="table">

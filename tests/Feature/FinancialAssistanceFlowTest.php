@@ -97,6 +97,7 @@ class FinancialAssistanceFlowTest extends TestCase
         $beneficiary = User::where('email', 'beneficiary@example.test')->firstOrFail();
 
         $this->actingAs($admin)->get(route('dashboard'))->assertOk();
+        $this->actingAs($admin)->get(route('analytics.index'))->assertOk();
         $this->actingAs($admin)->get(route('applications.index'))->assertOk();
         $this->actingAs($admin)->get(route('applications.show', BeneficiaryApplication::firstOrFail()))->assertOk();
         $this->actingAs($admin)->get(route('master-list.index'))->assertOk();
@@ -104,8 +105,35 @@ class FinancialAssistanceFlowTest extends TestCase
         $this->actingAs($admin)->get(route('allotments.index'))->assertOk();
         $this->actingAs($admin)->get(route('allotments.show', Allotment::firstOrFail()))->assertOk();
         $this->actingAs($admin)->get(route('beneficiaries.show', Beneficiary::firstOrFail()))->assertOk();
+        $this->actingAs($admin)->get(route('distributions.index'))->assertOk();
+        $this->actingAs($admin)->get(route('distributions.release.view', Allotment::firstOrFail()))->assertOk();
         $this->actingAs($admin)->get(route('distributions.show', Distribution::firstOrFail()))->assertOk();
         $this->actingAs($beneficiary)->get(route('beneficiary.dashboard'))->assertOk();
         $this->actingAs($beneficiary)->get(route('beneficiary.release.status'))->assertOk();
+    }
+
+    public function test_distribution_barcode_scan_and_release_updates_record(): void
+    {
+        $this->seed();
+
+        $admin = User::where('email', 'admin@example.test')->firstOrFail();
+        $distribution = Distribution::where('release_status', '!=', 'Released')->with('allotment')->firstOrFail();
+        $barcode = 'DIST-' . str_pad((string) $distribution->id, 6, '0', STR_PAD_LEFT);
+
+        $this->actingAs($admin)
+            ->getJson(route('distributions.scan', $distribution->allotment) . '?code=' . $barcode)
+            ->assertOk()
+            ->assertJsonPath('distribution.id', $distribution->id);
+
+        $this->actingAs($admin)
+            ->postJson(route('distributions.release', $distribution), ['remarks' => 'Released in feature test'])
+            ->assertOk()
+            ->assertJsonPath('distribution.release_status', 'Released');
+
+        $this->assertDatabaseHas('distributions', [
+            'id' => $distribution->id,
+            'release_status' => 'Released',
+            'released_by' => $admin->id,
+        ]);
     }
 }

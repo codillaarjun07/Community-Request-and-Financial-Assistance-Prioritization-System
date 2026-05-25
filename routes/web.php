@@ -53,6 +53,9 @@ Route::middleware(['auth', 'role:Admin,Staff'])->group(function () {
     Route::post('/allotments/{allotment}/beneficiaries', [AllotmentController::class, 'addBeneficiaries'])->name('allotments.beneficiaries.add');
     Route::resource('allotments', AllotmentController::class);
     Route::resource('beneficiaries', BeneficiaryController::class);
+    Route::get('/distributions/allotments/{allotment}/release', [DistributionController::class, 'releaseWorkspace'])->name('distributions.release.view');
+    Route::get('/distributions/allotments/{allotment}/scan', [DistributionController::class, 'scan'])->name('distributions.scan');
+    Route::post('/distributions/{distribution}/release', [DistributionController::class, 'release'])->name('distributions.release');
     Route::get('/distributions/report/print', [DistributionController::class, 'report'])->name('distributions.report');
     Route::resource('distributions', DistributionController::class);
 });

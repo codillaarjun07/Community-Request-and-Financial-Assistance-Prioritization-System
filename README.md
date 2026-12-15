@@ -11,6 +11,7 @@ Local Laravel application for managing community assistance requests, beneficiar
 - Vite 7 with the Laravel Vite plugin
 - Tailwind CSS 4
 - PHPUnit 11
+- Native PHP Decision Tree and Random Forest (no Python required)
 
 ## Official Development Documentation
 
@@ -27,60 +28,149 @@ Local Laravel application for managing community assistance requests, beneficiar
 - [Tailwind CSS Documentation](https://tailwindcss.com/docs)
 - [Composer Documentation](https://getcomposer.org/doc/)
 
-## Local Setup
+## Clone, Install, and Run (Windows Git Bash)
 
-Run these commands from this directory:
+These steps are intended for a **fresh clone** of the repository. The PHP machine-learning component does not require a Python environment.
 
-```powershell
+### Prerequisites
+
+Install Git, PHP 8.2 or newer (with the `pdo_sqlite` and `sqlite3` extensions), Composer 2, Node.js 20.19+ or 22.12+, and npm.
+
+Verify the tools are available:
+
+```bash
+git --version
+php -v
+composer --version
+node -v
+npm -v
+```
+
+### Step 1 - Clone the repository
+
+Open Git Bash in your projects folder:
+
+```bash
+git clone https://github.com/codillaarjun07/Community-Request-and-Financial-Assistance-Prioritization-System.git
+cd Community-Request-and-Financial-Assistance-Prioritization-System
+```
+
+The repository's default branch is `main`.
+
+### Step 2 - Install PHP and frontend dependencies
+
+```bash
 composer install
 npm install
-Copy-Item .env.example .env
+```
+
+### Step 3 - Configure Laravel and SQLite
+
+```bash
+cp .env.example .env
+touch database/database.sqlite
 php artisan key:generate
-New-Item -ItemType File database\database.sqlite -Force
 php artisan migrate --seed
 ```
 
-The seed data creates local test accounts:
+The supplied `.env.example` already selects `DB_CONNECTION=sqlite`. On a fresh clone, leave `DB_DATABASE` and `DB_URL` unset so Laravel uses `database/database.sqlite`.
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Admin | admin@example.test | password |
-| Staff | staff@example.test | password |
-| Beneficiary | beneficiary@example.test | password |
+The `--seed` flag creates **local development-only sample data** and test accounts. Do not seed real beneficiary databases with the sample data.
 
-## Running Locally
+### Step 4 - Run the application
 
-Use two terminals during local UI development.
+Open **two Git Bash terminals** in the cloned project directory.
 
-Terminal 1:
+**Terminal 1 - Start Laravel:**
 
-```powershell
+```bash
 php artisan serve
 ```
 
-Terminal 2:
+**Terminal 2 - Start Vite:**
 
-```powershell
+```bash
 npm run dev
 ```
 
-Open the Laravel URL printed by `php artisan serve`, usually `http://127.0.0.1:8000`. Keep Vite running while editing Blade, CSS, or JavaScript because the layouts load assets through `@vite(['resources/css/app.css', 'resources/js/app.js'])`.
+Keep both terminals open. Visit **http://127.0.0.1:8000** (or the address printed by `php artisan serve`) in your browser.
 
-You can also run Laravel's combined development command:
+**Optional one-terminal command:**
 
-```powershell
+```bash
 composer run dev
 ```
 
-## Useful Commands
+This starts the Laravel development server, queue listener, log viewer, and Vite together. Run it **instead of** the two-terminal setup, after installing dependencies.
 
-```powershell
-php artisan migrate:fresh --seed
-php artisan test
-npm run build
+### Step 5 - Sign in with a development account
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@example.test` | `password` |
+| Staff | `staff@example.test` | `password` |
+| Beneficiary | `beneficiary@example.test` | `password` |
+
+These credentials are only for local development and must not be used in production.
+
+### Optional - Run the PHP AI research lab
+
+Sign in with the development Admin account and open **Dashboard > AI Models > ML Research Lab**.
+
+1. Acknowledge the generated/synthetic training data notice.
+2. Select **Generate 160 cases & train models** to train both PHP classifiers (40 artificial examples in each priority class).
+3. Review the Decision Tree and Random Forest holdout metrics.
+4. Select and authorize a model **for research use only**.
+5. Run an experimental prediction using an invented household profile.
+
+This lab is restricted to local/testing SQLite environments. Generated examples are **not** real human-verified beneficiary assessments, and the models cannot be used to determine assistance for real applicants.
+
+For command-line experimental training instead:
+
+```bash
+php artisan db:seed --class=DemoAiTrainingSeeder
+php artisan ai:train-priority --demo
 ```
 
-Use `php artisan migrate:fresh --seed` when you want to reset the local dummy data.
+Models trained this way still require Admin authorization for research use in the AI Models page.
+
+### Windows PowerShell equivalents
+
+If using PowerShell rather than Git Bash, replace the file-creation commands in Step 3 with:
+
+```powershell
+Copy-Item .env.example .env
+New-Item -ItemType File database/database.sqlite -Force
+php artisan key:generate
+php artisan migrate --seed
+```
+
+### Useful commands
+
+```bash
+php artisan migrate             # Apply new database migrations
+php artisan test                # Run PHPUnit tests (SQLite in memory)
+npm run build                   # Build frontend assets without the Vite dev server
+php artisan optimize:clear      # Clear configuration, route, and view caches
+php artisan ai:training-status  # Count independently verified real labels
+```
+
+**Local test database reset only (destructive):**
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+**Warning:** `migrate:fresh --seed` deletes all existing database tables and data. Never use it on real beneficiary data.
+
+### Common setup errors
+
+- **Missing encryption key:** Run `php artisan key:generate`.
+- **SQLite database file not found:** Run `touch database/database.sqlite`, confirm `DB_CONNECTION=sqlite`, remove any incorrect `DB_DATABASE` / `DB_URL` settings, then run `php artisan config:clear`.
+- **`could not find driver`:** Enable PHP's `pdo_sqlite` and `sqlite3` extensions.
+- **Missing `vendor/autoload.php`:** Run `composer install`.
+- **Missing Vite manifest:** Run `npm install` and `npm run dev` in a second terminal, or `npm run build`.
+- **Old UI after updating:** Run `php artisan view:clear` and hard-refresh the browser.
 
 ## Rule-Based AI Beneficiary Suggestions
 
@@ -141,84 +231,47 @@ git config user.email "codillaarjun07@gmail.com"
 
 ## PHP-native ML with reviewed operational deployment
 
-Phase 2 now includes native PHP CART Decision Tree and Random Forest classifiers;
-Python, scikit-learn, virtual environments, and `.joblib` files are not used by
-the new training/inference path. Existing Python model artifacts are not
-compatible and must be retrained in PHP.
+Phase 2 includes native PHP CART Decision Tree and Random Forest classifiers. Python, scikit-learn, virtual environments, and `.joblib` files are not used by the new training/inference path. Existing Python model artifacts cannot be loaded by the PHP implementation and must be retrained.
 
-**Real-world training data cannot be manufactured by a seeder.** A valid real
-training label is an explicit, reasoned assessment of a genuine application
-that has been independently verified by a different authorized Admin. Existing
-`@example.test` records and all synthetic/demo applications are excluded.
+**Real-world training data cannot be manufactured by a seeder.** A valid real training label is an explicit, reasoned assessment of a genuine application that has been independently verified by a different authorized Admin. Existing `@example.test` records and all synthetic/demo applications are excluded.
 
 ### Collect real training data
 
-1. Receive actual beneficiary applications and supporting evidence through
-   normal authorized channels, following local privacy and retention rules.
-2. Log in as Staff/Admin; on Applications -> View, record a priority category
-   and a substantive human rationale under Human Priority Review.
-3. Another Admin, not the author of that label, must inspect the real evidence
-   and use **Verify Label for Real ML Training** with a separate rationale.
-4. The app then marks the priority label Verified. Existing feature snapshots
-   are included only after this independent verification.
-5. Use `php artisan ai:training-status` to inspect counts, and
-   `php artisan ai:export-real-training` to export private deidentified JSONL.
-6. Once at least 100 distinct independently verified applications cover all four priority categories with at least ten examples per category,
-   run `php artisan ai:train-priority` (no `--demo`).
-7. Compare holdout macro-F1, per-class recall, and accuracy. Do not enable
-   operational recommendations until LGU policy owners validate rubric
-   consistency, subgroup fairness, representativeness and external results.
+1. Receive actual beneficiary applications and supporting evidence through normal authorized channels, following local privacy and retention rules.
+2. Log in as Staff/Admin; on Applications > View, record a priority category and a substantive human rationale under Human Priority Review.
+3. Another Admin, not the author of that label, must inspect the real evidence and use **Verify Label for Real ML Training** with a separate rationale.
+4. The app then marks the priority label Verified. Existing feature snapshots are included only after independent verification.
+5. Use `php artisan ai:training-status` to inspect counts and `php artisan ai:export-real-training` to export private, deidentified JSONL.
+6. Once at least 100 distinct independently verified applications cover all four priority categories with at least ten examples per category, run `php artisan ai:train-priority` (without `--demo`).
+7. Compare holdout macro-F1, per-class recall, and accuracy. Do not enable operational recommendations until LGU policy owners validate rubric consistency, subgroup fairness, representativeness, and external results.
 
 ### Model validation and operational deployment
 
-The training and inference commands use PHP and Laravel Eloquent, with
-JSON model files stored in `storage/app/private/ml/models`. Training a model
-only creates a **candidate**. A candidate cannot predict for real applicants
-until an Admin reviews the independent validation report and LGU policy
-authorization, then explicitly activates it from **Dashboard -> AI Models**.
-The activation and pause actions are audited, and a newer training run does
-not silently replace an approved model.
+The training and inference commands use PHP and Laravel Eloquent, with JSON model files stored in `storage/app/private/ml/models`. Training creates **candidate** models only. A candidate cannot predict for real applicants until an Admin reviews independent validation and LGU policy authorization, then explicitly activates it from **Dashboard > AI Models**.
 
-Set `AI_ML_ENABLED=true` in the server's environment after governance approval
-and clear cached configuration with `php artisan config:clear`.
-The normal Applications page now contains the advisory AI section; there is
-no synthetic-data navigation in the staff workflow. If no reviewed real model
-is active, the system continues with its existing rule-based score. No
-model prediction approves, rejects, ranks allotment recipients, or transfers funds.
+Activation and pause actions are audited, and a new training run does not silently replace an approved model.
+
+Set `AI_ML_ENABLED=true` in the server environment **after governance approval**, then clear cached configuration with `php artisan config:clear`. The Applications page includes an advisory AI section. With no reviewed and active real model, the existing rule-based scoring continues as usual. No ML model prediction approves, rejects, ranks allotment recipients, or transfers funds.
 
 ### Admin-controlled machine-learning research lab (local SQLite only)
 
-You can train and **use both PHP classifiers immediately for experimental
-predictions without Python and without impersonating actual applicant reviews**:
+For an isolated local functionality check:
 
-1. Run `php artisan migrate`, then `php artisan serve` and `npm run dev`.
-2. Sign in with the development Admin account and open
-   **Dashboard -> AI Models -> ML Research Lab**.
-3. Check the generated-data acknowledgement and click
-   **Generate 160 Cases and Train PHP Models**. This seeds 40 artificial
-   cases per priority level (160 total), then trains Decision Tree and
-   Random Forest. A repeat run updates the samples and trains a new version.
-4. Compare the holdout metrics, select a trained model, enter an Admin
-   research-use approval note and check both research-only acknowledgements.
-5. Use the **Run a hypothetical priority prediction** form to enter
-   invented income, household size, classification, employment and reason
-   length. The page shows the PHP algorithm's prediction and uncalibrated
-   class estimates. The Admin can pause the experiment at any time.
+1. Run `php artisan migrate`, `php artisan serve`, and `npm run dev`.
+2. Sign in with the development Admin account and open **Dashboard > AI Models > ML Research Lab**.
+3. Acknowledge the generated-data notice and click **Generate 160 Cases and Train PHP Models**. The dataset has 40 artificial examples per priority level, and repeat runs update the fixtures and train a new model version.
+4. Compare holdout metrics, select a trained candidate, enter an Admin research approval note, and confirm the research-only acknowledgements.
+5. Enter an invented household profile under **Run a hypothetical priority prediction** and review the predicted category and uncalibrated class estimates. The Admin can pause the model at any time.
 
-The Admin's signoff authorizes **only the artificial-data experiment**, not
-an LGU priority assessment. No fabricated Admin, Staff, or LGU verification
-records are created. The lab is completely hidden in production environments,
-and its results are never attached to real beneficiaries, approvals, master
-lists or financial assistance. Existing real application screens are unchanged
-until a genuine independently validated real-data model is authorized.
+Research authorization applies **only to artificial-data experiments**, not LGU case verification. Generated labels are never presented as independently verified real training data. The research lab is hidden in production environments and does not change actual applicants, approvals, or allocations.
 
-Equivalent local CLI data preparation (still requires Admin approval in the
-research lab before use):
+Equivalent local CLI preparation:
 
-    php artisan db:seed --class=DemoAiTrainingSeeder
-    php artisan ai:train-priority --demo
+```bash
+php artisan db:seed --class=DemoAiTrainingSeeder
+php artisan ai:train-priority --demo
+```
 
-The generated examples cannot satisfy the genuine-label requirement.
-See `docs/php-real-training.md` for the separate real-data process.
+Research approval is still required before using the resulting model in the lab.
 
 See [Real label collection and audit requirements](docs/php-real-training.md).
